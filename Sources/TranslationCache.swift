@@ -50,6 +50,25 @@ final class TranslationCache {
         }
     }
 
+    /// Number of saved translations and their size on disk.
+    func stats() -> (count: Int, bytes: Int) {
+        let fm = FileManager.default
+        let files = (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.fileSizeKey])) ?? []
+        let bytes = files.reduce(0) { $0 + ((try? $1.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0) }
+        return (files.count, bytes)
+    }
+
+    /// Deletes every saved translation. Returns how many were removed.
+    @discardableResult
+    func clear() -> Int {
+        memory.removeAll()
+        let fm = FileManager.default
+        let files = (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
+        var n = 0
+        for f in files where (try? fm.removeItem(at: f)) != nil { n += 1 }
+        return n
+    }
+
     private static func prune(_ dir: URL) {
         let fm = FileManager.default
         guard let files = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey])

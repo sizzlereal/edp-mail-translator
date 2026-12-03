@@ -35,6 +35,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         drawer.onSwapSide = { [weak self] in self?.swapSide() }
         settings.currentKey = { [weak self] in self?.apiKey }
+        settings.cacheStats = { [weak self] in self?.cache.stats() ?? (0, 0) }
+        settings.onClearCache = { [weak self] in self?.cache.clear() ?? 0 }
         settings.statusText = { [weak self] in self?.statusLine.title ?? "" }
         settings.onSaveKey = { [weak self] key in
             self?.apiKey = key

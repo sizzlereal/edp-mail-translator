@@ -17,9 +17,13 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     var statusText: () -> String = { "" }
     var onSaveKey: (String) -> Void = { _ in }
     var onSettingsChanged: () -> Void = {}
+    var cacheStats: () -> (count: Int, bytes: Int) = { (0, 0) }
+    var onClearCache: () -> Int = { 0 }
+    private let cacheLabel = NSTextField(labelWithString: "")
+    private let clearButton = NSButton(title: "Clear saved translations", target: nil, action: nil)
 
     override init() {
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 460, height: 420),
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 460, height: 580),
                           styleMask: [.titled, .closable], backing: .buffered, defer: false)
         super.init()
         window.title = "EDP Mail Translator"
@@ -29,9 +33,10 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
     }
 
     private func build() {
-        let icon = NSImageView(image: NSImage(systemSymbolName: "character.bubble", accessibilityDescription: nil)!)
-        icon.symbolConfiguration = .init(pointSize: 28, weight: .regular)
-        icon.contentTintColor = .controlAccentColor
+        let icon = NSImageView(image: NSApp.applicationIconImage)
+        icon.translatesAutoresizingMaskIntoConstraints = false
+        icon.widthAnchor.constraint(equalToConstant: 44).isActive = true
+        icon.heightAnchor.constraint(equalToConstant: 44).isActive = true
         let title = NSTextField(labelWithString: "EDP Mail Translator")
         title.font = .boldSystemFont(ofSize: 17)
         let subtitle = NSTextField(wrappingLabelWithString:
@@ -54,6 +59,17 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
         save.keyEquivalent = "\r"
         let keyRow = NSStackView(views: [keyField, save])
         keyRow.spacing = 8
+        let help = NSButton(title: "No key yet? Get a free DeepL key…", target: self, action: #selector(openDeepL))
+        help.isBordered = false
+        help.contentTintColor = .linkColor
+        let steps = NSTextField(wrappingLabelWithString:
+            "1. Sign up for the free Developer plan (DeepL API).\n2. Open your DeepL account → API Keys tab.\n3. Copy the key and paste it above.\nDeepL may keep text sent on its free plan to improve its service; paid plans don't. Use a paid plan for confidential mail.")
+        steps.font = .systemFont(ofSize: 11)
+        steps.textColor = .secondaryLabelColor
+        let helpCol = NSStackView(views: [help, steps])
+        helpCol.orientation = .vertical
+        helpCol.alignment = .leading
+        helpCol.spacing = 2
         keyResult.font = .systemFont(ofSize: 11)
         keyResult.textColor = .secondaryLabelColor
 
@@ -74,20 +90,27 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
         let coffee = NSButton(title: "☕ Buy me a coffee", target: self, action: #selector(openCoffee))
         let edp = NSButton(title: "Made by Euro Digital Partners", target: self, action: #selector(openEDP))
         [coffee, edp].forEach { $0.bezelStyle = .inline; $0.isBordered = false; $0.contentTintColor = .controlAccentColor }
+        clearButton.target = self; clearButton.action = #selector(clearCache)
+        cacheLabel.font = .systemFont(ofSize: 11)
+        cacheLabel.textColor = .secondaryLabelColor
+        let cacheRow = NSStackView(views: [clearButton, cacheLabel])
+        cacheRow.spacing = 10
+        cacheRow.alignment = .centerY
         let links = NSStackView(views: [coffee, edp])
         links.spacing = 16
         let bottom = NSStackView(views: [hint, quit])
         bottom.alignment = .centerY
 
-        let root = NSStackView(views: [top, statusLabel, keyLabel, keyRow, keyResult,
-                                       enabledBox, variantRow, sideRow, resizeBox, loginBox, links, bottom])
+        let root = NSStackView(views: [top, statusLabel, keyLabel, keyRow, keyResult, helpCol,
+                                       enabledBox, variantRow, sideRow, resizeBox, loginBox, cacheRow, links, bottom])
         root.orientation = .vertical
         root.alignment = .leading
         root.spacing = 10
         root.setCustomSpacing(16, after: top)
         root.setCustomSpacing(16, after: statusLabel)
-        root.setCustomSpacing(16, after: keyResult)
-        root.setCustomSpacing(18, after: loginBox)
+        root.setCustomSpacing(16, after: helpCol)
+        root.setCustomSpacing(14, after: loginBox)
+        root.setCustomSpacing(18, after: cacheRow)
         root.edgeInsets = NSEdgeInsets(top: 20, left: 20, bottom: 20, right: 20)
         root.translatesAutoresizingMaskIntoConstraints = false
         let content = NSView()
@@ -99,7 +122,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
             root.trailingAnchor.constraint(equalTo: content.trailingAnchor),
             root.widthAnchor.constraint(equalToConstant: 460),
         ])
-        for v in [top, statusLabel, keyRow, keyResult, bottom] as [NSView] {
+        for v in [top, statusLabel, keyRow, keyResult, helpCol, bottom] as [NSView] {
             v.widthAnchor.constraint(equalTo: root.widthAnchor, constant: -40).isActive = true
         }
         window.contentView = content
@@ -118,6 +141,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
         keyField.stringValue = currentKey() ?? ""
         enabledBox.state = Settings.enabled ? .on : .off
         loginBox.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        refreshCacheLabel()
         variant.selectItem(at: Settings.target == "EN-GB" ? 1 : 0)
         sidePopup.selectItem(at: Settings.side == "left" ? 1 : 0)
         resizeBox.state = Settings.resizeMail ? .on : .off
@@ -125,6 +149,21 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 
     func windowWillClose(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+    }
+
+    private func refreshCacheLabel() {
+        let st = cacheStats()
+        let size = ByteCountFormatter.string(fromByteCount: Int64(st.bytes), countStyle: .file)
+        cacheLabel.stringValue = st.count == 0 ? "Nothing saved" : "\(st.count) saved (\(size))"
+    }
+
+    @objc private func clearCache() {
+        let n = onClearCache()
+        cacheLabel.stringValue = n == 0 ? "Nothing to clear" : "Cleared \(n). Emails will be translated again when opened."
+    }
+
+    @objc private func openDeepL() {
+        NSWorkspace.shared.open(URL(string: "https://www.deepl.com/pro-api")!)
     }
 
     @objc private func openCoffee() {

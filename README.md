@@ -1,14 +1,18 @@
 # EDP Mail Translator
 
-A free Mac app from [Euro Digital Partners](https://www.eurodigitalpartners.com/?utm_source=github&utm_medium=readme) that opens an English translation beside Apple Mail whenever an email isn't in English. Czech, and every language [DeepL](https://www.deepl.com) supports.
+<p align="center"><img src="assets/icon-1024.png" width="128" alt="EDP Mail Translator icon"></p>
+
+A Mac app from [Euro Digital Partners](https://www.eurodigitalpartners.com/?utm_source=github&utm_medium=readme) that opens an English translation beside Apple Mail whenever an email isn't in English. Czech, and every language [DeepL](https://www.deepl.com) supports.
 
 - Opens a drawer only for foreign-language email; closes for English
 - Translates whole conversations, keeps links and formatting
 - Remembers translations on your Mac for 90 days (saves your DeepL allowance)
 - Docks to the left or right of Mail; Mail makes room and returns to its size
-- Uses **your own** DeepL API key (the free plan is enough for everyday use)
+- Uses **your own** DeepL API key (the free Developer plan, 1 million characters, is enough for everyday use)
 
 **Requires:** macOS 14 or later · Intel or Apple silicon · a free [DeepL API key](https://www.deepl.com/pro-api)
+
+![EDP Mail Translator beside Apple Mail](assets/screenshots/hero.png)
 
 ## Install
 
@@ -35,7 +39,9 @@ macOS shows the warning only because the app isn't signed yet.
 
 ## Set up (once)
 
-1. Paste your DeepL API key in the window that opens.
+1. Get a free key: sign up for the **Developer** plan at [deepl.com/pro#api](https://www.deepl.com/en/pro#api), then copy it from your DeepL account's **API Keys** tab. Paste it in the window that opens and click **Save & Test**.
+
+   ![Settings window](assets/screenshots/settings.png)
 2. When macOS asks whether the app may control Mail, choose **Allow**. This is how it reads the email you've selected.
 3. Optional: tick **Open at login**.
 
@@ -64,7 +70,11 @@ cd edp-mail-translator
 
 ## Support
 
-Free to use. If it saves you time, you can [buy me a coffee](https://www.buymeacoffee.com/actorshelper).
+Support the project: if it saves you time, you can [buy me a coffee](https://www.buymeacoffee.com/actorshelper).
+
+## Licence
+
+Source code is published so you can read it and build the app for your own use. It is **not** open-source licensed: all rights are reserved by Euro Digital Partners, LLC, and you may not copy, modify, redistribute or sell it without written permission. See the [terms](https://www.eurodigitalpartners.com/terms-conditions/#edp-mail-translator).
 
 ---
 

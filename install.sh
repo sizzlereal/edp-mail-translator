@@ -52,7 +52,7 @@ cat <<MSG
 
 $NAME is installed in $DEST.
 Next:
-  1. Paste your DeepL API key in the window that opens (free key: https://www.deepl.com/pro-api).
+  1. Paste your DeepL API key in the window that opens (DeepL offers a free API plan: https://www.deepl.com/pro-api).
   2. When macOS asks if the app may control Mail, choose Allow.
   3. Open Apple Mail and click an email that isn't in English.
 MSG
