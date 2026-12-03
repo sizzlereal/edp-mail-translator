@@ -1,0 +1,6 @@
+build/
+dist/
+.DS_Store
+# Website draft and planning notes live outside the public repo
+site/
+docs-private/
